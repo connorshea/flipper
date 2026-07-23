@@ -402,19 +402,26 @@ module Flipper
     #
     # Returns an array of gates
     def gates
-      @gates ||= gates_hash.values.freeze
+      GATES
     end
 
     def gates_hash
-      @gates_hash ||= {
-        boolean: Gates::Boolean.new,
-        expression: Gates::Expression.new,
-        actor: Gates::Actor.new,
-        percentage_of_actors: Gates::PercentageOfActors.new,
-        percentage_of_time: Gates::PercentageOfTime.new,
-        group: Gates::Group.new,
-      }.freeze
+      GATES_HASH
     end
+
+    # Internal: Gates are stateless, so all features share the same frozen
+    # instances rather than allocating a set per feature.
+    GATES_HASH = {
+      boolean: Gates::Boolean.new,
+      expression: Gates::Expression.new,
+      actor: Gates::Actor.new,
+      percentage_of_actors: Gates::PercentageOfActors.new,
+      percentage_of_time: Gates::PercentageOfTime.new,
+      group: Gates::Group.new,
+    }.freeze
+
+    # Internal: All gates in the order they are checked.
+    GATES = GATES_HASH.values.freeze
 
     # Public: Find a gate by name.
     #
