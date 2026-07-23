@@ -41,14 +41,14 @@ module Flipper
 
       # Public
       def get(feature)
-        synchronize { @source[feature.key] } || default_config
+        synchronize { @source[feature.key] } || Adapter::DEFAULT_CONFIG
       end
 
       def get_multi(features)
         synchronize do
           result = {}
           features.each do |feature|
-            result[feature.key] = @source[feature.key] || default_config
+            result[feature.key] = @source[feature.key] || Adapter::DEFAULT_CONFIG
           end
           result
         end

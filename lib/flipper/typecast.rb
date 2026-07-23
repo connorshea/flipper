@@ -58,13 +58,18 @@ module Flipper
     end
     singleton_class.send(:alias_method, :to_percentage, :to_number)
 
+    # Internal: Shared frozen empty set returned for nil/empty values so the
+    # hot path (GateValues) doesn't allocate a new Set per feature check.
+    EMPTY_SET = Set.new.freeze
+
     # Internal: Convert value to a set.
     #
-    # Returns a Set representation of the value.
+    # Returns a Set representation of the value (a shared frozen empty Set
+    # when the value is nil or empty).
     # Raises ArgumentError if conversion is not possible.
     def self.to_set(value)
       return value if value.is_a?(Set)
-      return Set.new if value.nil? || value.empty?
+      return EMPTY_SET if value.nil? || value.empty?
 
       if value.respond_to?(:to_set)
         value.to_set
@@ -80,7 +85,9 @@ module Flipper
         gates.each do |gate_key, value|
           normalized_value = case value
           when Array, Set
-            value.to_set
+            # Always build a fresh set so adapters that mutate their source
+            # (e.g. Memory) never share state with (possibly frozen) input.
+            Set.new(value)
           when Hash
             value
           else

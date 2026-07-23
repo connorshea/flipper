@@ -5,6 +5,18 @@ module Flipper
       base.extend(ClassMethods)
     end
 
+    # Internal: Frozen default config for a feature's gate values. Read paths
+    # can return this shared instance instead of allocating a fresh hash and
+    # sets per call. Callers must not mutate it (use default_config for that).
+    DEFAULT_CONFIG = {
+      boolean: nil,
+      groups: Set.new.freeze,
+      actors: Set.new.freeze,
+      expression: nil,
+      percentage_of_actors: nil,
+      percentage_of_time: nil,
+    }.freeze
+
     module ClassMethods
       # Public: Default config for a feature's gate values.
       def default_config
