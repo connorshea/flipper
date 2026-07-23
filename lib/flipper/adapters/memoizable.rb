@@ -53,7 +53,8 @@ module Flipper
       # Public
       def get(feature)
         if memoizing?
-          cache.fetch(key_for(feature.key)) { cache[key_for(feature.key)] = @adapter.get(feature) }
+          key = key_for(feature.key)
+          cache.fetch(key) { cache[key] = @adapter.get(feature) }
         else
           @adapter.get(feature)
         end
